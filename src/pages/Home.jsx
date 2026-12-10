@@ -1,13 +1,18 @@
+
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-/* base styles FIRST so section stylesheets can override them */
 import '../styles/home.css';
+import '../styles/navbar.css';
+import '../styles/footer.css';
 
-import Hero, { TopBar, Marquee, BottomNavigation } from '../components/home/Hero';
+import { TopBar, BottomNavigation } from '../components/basic/navbar';
+import Footer from '../components/basic/footer';
+
+import Hero, { Marquee } from '../components/home/Hero';
 import Work from '../components/home/Work';
-import Experience, { Contact, Footer } from '../components/home/Experience';
+import Experience, { Contact } from '../components/home/Experience';
 import { navItems, prefersReducedMotion } from '../components/home/shared';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,7 +21,6 @@ export default function Home() {
   const pageRef = useRef(null);
   const [active, setActive] = useState('home');
 
-  /* active section tracking */
   useEffect(() => {
     const sections = navItems
       .map((item) => document.querySelector(item.href))
@@ -40,40 +44,44 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
-  /* refresh trigger positions once images/video have loaded */
   useEffect(() => {
     const refresh = () => ScrollTrigger.refresh();
+
     window.addEventListener('load', refresh);
     return () => window.removeEventListener('load', refresh);
   }, []);
 
-  /* page-wide scroll animations */
   useLayoutEffect(() => {
     const page = pageRef.current;
     if (!page) return undefined;
 
     const ctx = gsap.context(() => {
-      /* progress bar always runs */
       gsap.to('.scroll-progress-fill', {
         scaleX: 1,
         ease: 'none',
-        scrollTrigger: { start: 0, end: 'max', scrub: 0.25 }
+        scrollTrigger: {
+          start: 0,
+          end: 'max',
+          scrub: 0.25
+        }
       });
 
       if (prefersReducedMotion()) return;
 
-      /* generic reveals */
       gsap.utils.toArray('.reveal').forEach((element) => {
         gsap.from(element, {
           y: 40,
           opacity: 0,
           duration: 0.9,
           ease: 'power3.out',
-          scrollTrigger: { trigger: element, start: 'top 88%', once: true }
+          scrollTrigger: {
+            trigger: element,
+            start: 'top 88%',
+            once: true
+          }
         });
       });
 
-      /* image mask reveals */
       gsap.utils.toArray('.project-image, .about-image').forEach((element) => {
         gsap.fromTo(
           element,
@@ -82,12 +90,15 @@ export default function Home() {
             clipPath: 'inset(0% 0% 0% 0%)',
             duration: 1.25,
             ease: 'power4.out',
-            scrollTrigger: { trigger: element, start: 'top 88%', once: true }
+            scrollTrigger: {
+              trigger: element,
+              start: 'top 88%',
+              once: true
+            }
           }
         );
       });
 
-      /* image parallax */
       gsap.utils.toArray('.parallax').forEach((img) => {
         gsap.fromTo(
           img,
@@ -105,7 +116,6 @@ export default function Home() {
         );
       });
 
-      /* words light up as you scroll */
       gsap.utils.toArray('.scrub-words').forEach((el) => {
         gsap.fromTo(
           el.querySelectorAll('.scrub-word'),
@@ -124,7 +134,6 @@ export default function Home() {
         );
       });
 
-      /* section heading rule draws in */
       gsap.utils.toArray('.section-heading-rule').forEach((rule) => {
         gsap.fromTo(
           rule,
@@ -143,13 +152,16 @@ export default function Home() {
         );
       });
 
-      /* contact title rises line by line */
       gsap.from('.contact-title-line > span', {
         yPercent: 115,
         duration: 1.2,
         stagger: 0.13,
         ease: 'power4.out',
-        scrollTrigger: { trigger: '.contact-title', start: 'top 85%', once: true }
+        scrollTrigger: {
+          trigger: '.contact-title',
+          start: 'top 85%',
+          once: true
+        }
       });
     }, page);
 
